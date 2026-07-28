@@ -1,0 +1,39 @@
+<!-- https://images.unsplash.com/photo-1556740749-887f6717d7e4?q=80&w=1400-->
+ :root foi utilizado para criar variáveis globais
+de cores, sombras e estilos do sistema.
+
+O reset CSS remove margens automáticas do navegador,
+padronizando o layout da aplicação.
+
+O display:flex ativa o Flexbox, sistema moderno de
+alinhamento utilizado em interfaces premium.
+
+O justify-content organiza elementos horizontalmente.
+
+O align-items:center centraliza elementos verticalmente.
+
+O position:fixed mantém a navbar fixa no topo da tela.
+
+O backdrop-filter: blur() cria o efeito Glassmorphism,
+muito utilizado em bancos digitais modernos.
+
+O box-shadow adiciona profundidade e sensação premium.
+
+O border-radius arredonda os elementos, melhorando a
+ergonomia visual da interface.
+
+O linear-gradient cria degradês modernos nos botões.
+
+O transition adiciona animações suaves nos componentes.
+
+O :hover cria efeitos ao passar o mouse sobre elementos.
+
+O transform:translateY() cria sensação de elevação
+dos botões ao interagir.
+
+As media queries tornam a interface responsiva,
+adaptando o layout para celulares e tablets.
+
+O object-fit:cover ajusta imagens sem distorção.
+
+O z-index controla as camadas visuais da interface
