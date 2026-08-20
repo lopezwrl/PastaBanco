@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}BN Bank — Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/financial-hub.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+
+    <div>
+
+        <div class="logo">
+
+            <div class="logo-circle">
+                BN
+            </div>
+
+            <h1> BN <span>Bank</span></h1>
+
+        </div>
+
+        <nav class="menu">
+
+            <a href="#" class="active" data-section="topo">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('dashboard.pix') }}" data-section="pix">
+                <i class="fas fa-bolt"></i>
+                <span>Pix</span>
+            </a>
+
+            <a href="#cartoes" data-section="cartoes">
+                <i class="fas fa-credit-card"></i>
+                <span>Cartões</span>
+            </a>
+
+            <a href="#investimentos" data-section="investimentos">
+                <i class="fas fa-chart-line"></i>
+                <span>Investimentos</span>
+            </a>
+
+            <a href="#extrato" data-section="extrato">
+                <i class="fas fa-money-bill-transfer"></i>
+                <span>Transferências</span>
+            </a>
+
+            <a href="#" data-section="config">
+                <i class="fas fa-gear"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+    <a href="{{ url_for('auth.logout') }}" class="logout-link">
+        <i class="fas fa-right-from-bracket"></i>
+        <span>Sair</span>
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div class="search-box">
+            <i class="fas fa-magnifying-glass"></i>
+            <input
+            type="text"
+            id="searchInput"
+            class="search"
+            placeholder="Pesquisar transações...">
+        </div>
+
+        <div class="user">
+
+            <div>
+                <h3 id="saudacao">{{ saudacao }}, {{ usuario.nome }}</h3>
+                <p>Bem-vindo à sua Central Financeira</p>
+            </div>
+
+            <div class="avatar">
+                {{ usuario.nome[:2]|upper }}
+            </div>
+
+        </div>
+
+    </header>
+
+    <section class="hero">
+
+        <div class="hero-text">
+
+            <p>Saldo disponível</p>
+
+            <h2 data-contador>{{ conta.saldo_reais }}</h2>
+
+        </div>
+
+        <button id="verExtrato">
+            Ver Extrato
+        </button>
+
+    </section>
+
+    <!-- ===================== CARDS FINANCEIROS ===================== -->
+    <section class="cards-financeiro" id="cartoes">
+
+        <div class="card-fin">
+            <h3>Saldo disponível</h3>
+            <div class="card-fin-valor">{{ resumo.saldo_reais }}</div>
+            <span class="card-fin-badge neutro">Atualizado agora</span>
+        </div>
+
+        <div class="card-fin">
+            <h3>Total investido</h3>
+            <div class="card-fin-valor">{{ resumo.investido_reais }}</div>
+            <span class="card-fin-badge neutro">Rendimento acumulado</span>
+        </div>
+
+        <div class="card-fin">
+            <h3>Entradas do mês</h3>
+            <div class="card-fin-valor">{{ resumo.entradas_mes_reais }}</div>
+            {% if resumo.variacao_entradas is none %}
+            <span class="card-fin-badge neutro">Sem dado do mês anterior</span>
+            {% elif resumo.variacao_entradas >= 0 %}
+            <span class="card-fin-badge up"><i class="fas fa-arrow-up"></i> {{ resumo.variacao_entradas }}%</span>
+            {% else %}
+            <span class="card-fin-badge down"><i class="fas fa-arrow-down"></i> {{ resumo.variacao_entradas }}%</span>
+            {% endif %}
+        </div>
+
+        <div class="card-fin">
+            <h3>Gastos do mês</h3>
+            <div class="card-fin-valor">{{ resumo.gastos_mes_reais }}</div>
+            {% if resumo.variacao_gastos is none %}
+            <span class="card-fin-badge neutro">Sem dado do mês anterior</span>
+            {% elif resumo.variacao_gastos > 0 %}
+            <span class="card-fin-badge down"><i class="fas fa-arrow-up"></i> {{ resumo.variacao_gastos }}%</span>
+            {% else %}
+            <span class="card-fin-badge up"><i class="fas fa-arrow-down"></i> {{ resumo.variacao_gastos }}%</span>
+            {% endif %}
+        </div>
+
+        <div class="card-fin">
+            <h3>Fatura atual</h3>
+            <div class="card-fin-valor">{{ resumo.fatura_reais }}</div>
+            <span class="card-fin-badge neutro">Fecha dia 28</span>
+        </div>
+
+    </section>
+
+    <!-- ===================== GRÁFICO + CATEGORIAS ===================== -->
+    <section class="painel-analitico" id="investimentos">
+
+        <div class="painel-bloco">
+            <div class="painel-bloco-head">
+                <div>
+                    <h2>Entradas x Saídas</h2>
+                    <p>Últimos 6 meses</p>
+                </div>
+                <div class="grafico-legenda">
+                    <span><i class="dot dot-entrada"></i> Entradas</span>
+                    <span><i class="dot dot-saida"></i> Saídas</span>
+                </div>
+            </div>
+            <div class="grafico-canvas-wrap">
+                <canvas id="graficoEntradasSaidas"></canvas>
+            </div>
+        </div>
+
+        <div class="painel-bloco">
+            <div class="painel-bloco-head">
+                <div>
+                    <h2>Para onde está indo seu dinheiro?</h2>
+                    <p>Gastos do mês atual por categoria</p>
+                </div>
+            </div>
+
+            <div class="categorias-corpo" id="categoriasCorpo">
+                <div class="categorias-canvas-wrap">
+                    <canvas id="graficoCategorias"></canvas>
+                    <div class="categorias-total-central" id="categoriasTotalCentral">
+                        <span class="rotulo">Total gasto</span>
+                        <span class="valor" id="categoriasTotalValor">—</span>
+                    </div>
+                </div>
+                <div class="categorias-lista" id="categoriasLista">
+                    <!-- preenchido via categorias_mes (SSR) + atualizado por JS -->
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ===================== EXTRATO INTELIGENTE ===================== -->
+    <section class="transactions" id="extrato">
+
+        <div class="transactions-head">
+            <h2>Extrato inteligente</h2>
+            <span class="transactions-count" id="transCount"></span>
+        </div>
+
+        <div class="extrato-toolbar">
+            <div class="filtros-rapidos" id="filtrosRapidos">
+                <button type="button" class="chip-filtro active" data-periodo="todos">Todos</button>
+                <button type="button" class="chip-filtro" data-periodo="hoje">Hoje</button>
+                <button type="button" class="chip-filtro" data-periodo="7dias">7 dias</button>
+                <button type="button" class="chip-filtro" data-periodo="30dias">30 dias</button>
+                <button type="button" class="chip-filtro" data-periodo="mes_atual">Este mês</button>
+                <button type="button" class="chip-filtro" data-periodo="mes_anterior">Mês anterior</button>
+                <button type="button" class="chip-filtro" data-periodo="personalizado">Personalizado</button>
+            </div>
+        </div>
+
+        <div class="extrato-filtros-avancados">
+
+            <div class="periodo-personalizado" id="periodoPersonalizado">
+                <input type="date" id="dataInicio" aria-label="Data inicial">
+                <span>até</span>
+                <input type="date" id="dataFim" aria-label="Data final">
+            </div>
+
+            <select id="filtroCategoria" aria-label="Filtrar por categoria">
+                <option value="todas">Todas as categorias</option>
+                {% for cat in categorias_disponiveis %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+
+            <select id="filtroTipoOperacao" aria-label="Filtrar por tipo de operação">
+                <option value="todos">Todas as operações</option>
+                {% for tipo in tipos_operacao %}
+                <option value="{{ tipo }}">{{ tipo }}</option>
+                {% endfor %}
+            </select>
+
+            <select id="filtroDirecao" aria-label="Filtrar por entrada ou saída">
+                <option value="">Entradas e saídas</option>
+                <option value="entrada">Somente entradas</option>
+                <option value="saida">Somente saídas</option>
+            </select>
+
+            <div class="extrato-acoes">
+                <button type="button" class="btn-exportar" id="btnExportarCsv">
+                    <i class="fas fa-file-csv"></i> Exportar CSV
+                </button>
+                <button type="button" class="btn-exportar" id="btnExportarPdf">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </button>
+            </div>
+
+        </div>
+
+        <div id="transactionsList">
+            {% for t in transacoes %}
+            <div class="transaction" data-nome="{{ t.nome|lower }}" data-tipo="{{ t.tipo|lower }}">
+
+                <div class="left">
+
+                    <div class="icon">
+                        {% if t.is_entrada %}
+                            <i class="fas fa-arrow-down"></i>
+                        {% else %}
+                            <i class="fas fa-arrow-up"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="info">
+
+                        <h4>{{ t.nome }}</h4>
+
+                        <p>{{ t.tipo }} · {{ t.criado_em.strftime('%d/%m/%Y') }}</p>
+
+                        <span class="categoria-tag">{{ t.categoria or "Outros" }}</span>
+
+                    </div>
+
+                </div>
+
+                <div class="value {{ 'positive' if t.is_entrada else 'negative' }}">
+                    {{ t.valor_reais }}
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="empty-state" id="emptyState" style="display: none;">Nenhuma transação encontrada para esses filtros.</p>
+
+        <div class="extrato-paginacao" id="extratoPaginacao" style="display: none;">
+            <button type="button" class="btn-carregar-mais" id="btnCarregarMais">Carregar mais</button>
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+    // Dados renderizados no servidor (evita round-trip extra no primeiro load).
+    window.__DASHBOARD__ = {
+        graficoMensal: {{ grafico_mensal|tojson }},
+        categoriasMes: {{ categorias_mes|tojson }},
+        categoriasDisponiveis: {{ categorias_disponiveis|tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/financial-hub.js') }}" defer></script>
+{% endblock %}

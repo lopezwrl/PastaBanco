@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Criar conta — BN Bank{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-shell">
+
+    <section class="auth-brand">
+        <div class="auth-brand-top">
+            <div class="auth-mark">BN</div>
+            <span>BN Bank</span>
+        </div>
+
+        <div class="auth-brand-mid">
+            <h2>Abra sua conta em menos de um minuto.</h2>
+            <p>Sem taxa de manutenção, sem burocracia. Só o essencial pra cuidar do seu dinheiro.</p>
+        </div>
+
+        <div class="auth-ledger">
+            <div class="auth-ledger-row"><span>Tempo médio de abertura</span><span>52s</span></div>
+            <div class="auth-ledger-row"><span>Taxa de manutenção</span><span>R$ 0,00</span></div>
+            <div class="auth-ledger-row"><span>Contas ativas</span><span>340k+</span></div>
+        </div>
+    </section>
+
+    <section class="auth-form-side">
+        <div class="login-card" id="signupCard">
+
+            <a href="{{ url_for('auth.login') }}" class="back-link" id="backLink" aria-label="Voltar para o login">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+
+            <h1 class="auth-form-title">Criar conta</h1>
+            <p class="auth-form-subtitle">Leva menos de um minuto</p>
+
+            <form method="POST" action="{{ url_for('auth.cadastro') }}" class="login-form" id="signupForm" novalidate>
+
+                {{ form.hidden_tag() }}
+
+                <div class="input-group">
+                    {{ form.nome.label(for="nome") }}
+                    <div class="input-box {{ 'field-error' if form.nome.errors }}">
+                        <i class="fas fa-user"></i>
+                        {{ form.nome(placeholder="Como podemos te chamar", autocomplete="name", id="nome") }}
+                    </div>
+                    {% for erro in form.nome.errors %}
+                    <div class="field-hint">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="input-group">
+                    {{ form.email.label(for="email") }}
+                    <div class="input-box {{ 'field-error' if form.email.errors }}" id="emailBox">
+                        <i class="fas fa-envelope"></i>
+                        {{ form.email(placeholder="seuemail@exemplo.com", autocomplete="email", id="email") }}
+                    </div>
+                    <div class="field-hint" id="emailHint">
+                        {% for erro in form.email.errors %}{{ erro }}{% endfor %}
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    {{ form.cpf.label(for="cpf") }}
+                    <div class="input-box {{ 'field-error' if form.cpf.errors }}" id="cpfBox">
+                        <i class="fas fa-id-card"></i>
+                        {{ form.cpf(placeholder="000.000.000-00", maxlength="14", inputmode="numeric", id="cpf") }}
+                    </div>
+                    {% for erro in form.cpf.errors %}
+                    <div class="field-hint">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="input-group">
+                    {{ form.senha.label(for="senha") }}
+                    <div class="input-box {{ 'field-error' if form.senha.errors }}">
+                        <i class="fas fa-lock"></i>
+                        {{ form.senha(placeholder="Crie uma senha forte", autocomplete="new-password", id="senha") }}
+                        <button type="button" class="toggle-visibility" id="toggleSenha" aria-label="Mostrar senha">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="strength-meter" id="strengthMeter">
+                        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                    </div>
+                    <div class="strength-label" id="strengthLabel">
+                        {% if form.senha.errors %}
+                            {% for erro in form.senha.errors %}{{ erro }}{% endfor %}
+                        {% else %}
+                            Mínimo de 8 caracteres
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    {{ form.confirmar_senha.label(for="confirmarSenha") }}
+                    <div class="input-box {{ 'field-error' if form.confirmar_senha.errors }}" id="confirmBox">
+                        <i class="fas fa-lock"></i>
+                        {{ form.confirmar_senha(placeholder="Repita a senha", autocomplete="new-password", id="confirmarSenha") }}
+                    </div>
+                    <div class="field-hint" id="confirmHint">
+                        {% for erro in form.confirmar_senha.errors %}{{ erro }}{% endfor %}
+                    </div>
+                </div>
+
+                <label class="remember-row">
+                    {{ form.termos(id="termos") }}
+                    <span>Li e aceito os termos de uso e a política de privacidade</span>
+                </label>
+                {% for erro in form.termos.errors %}
+                <div class="field-hint">{{ erro }}</div>
+                {% endfor %}
+
+                <button type="submit" class="primary-btn" id="signupBtn">
+                    <span class="btn-label">Criar minha conta</span>
+                    <span class="btn-spinner"><span class="spinner-ring"></span> Criando conta...</span>
+                    <span class="btn-check">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Conta criada
+                    </span>
+                </button>
+
+                <div class="register-link">
+                    <span>Já tem uma conta?</span>
+                    <a href="{{ url_for('auth.login') }}">Fazer login</a>
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const form = document.getElementById('signupForm');
+    const btn = document.getElementById('signupBtn');
+
+    const cpfInput = document.getElementById('cpf');
+    const emailInput = document.getElementById('email');
+    const emailBox = document.getElementById('emailBox');
+    const emailHint = document.getElementById('emailHint');
+
+    const senhaInput = document.getElementById('senha');
+    const confirmInput = document.getElementById('confirmarSenha');
+    const confirmBox = document.getElementById('confirmBox');
+    const confirmHint = document.getElementById('confirmHint');
+    const toggleSenha = document.getElementById('toggleSenha');
+
+    const strengthMeter = document.getElementById('strengthMeter');
+    const strengthLabel = document.getElementById('strengthLabel');
+
+    cpfInput.addEventListener('input', () => {
+        let v = cpfInput.value.replace(/\D/g, '').slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        cpfInput.value = v;
+    });
+
+    emailInput.addEventListener('blur', () => {
+        const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
+        emailBox.classList.toggle('field-error', emailInput.value.length > 0 && !valido);
+        emailBox.classList.toggle('field-ok', valido);
+        if (emailInput.value.length > 0 && !valido) {
+            emailHint.textContent = 'Digite um email válido';
+        }
+    });
+
+    toggleSenha.addEventListener('click', () => {
+        const showing = senhaInput.type === 'text';
+        senhaInput.type = showing ? 'password' : 'text';
+        toggleSenha.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    function avaliarForca(valor) {
+        let pontos = 0;
+        if (valor.length >= 8) pontos++;
+        if (/[A-Z]/.test(valor) && /[a-z]/.test(valor)) pontos++;
+        if (/\d/.test(valor) && /[^A-Za-z0-9]/.test(valor)) pontos++;
+        return pontos;
+    }
+
+    senhaInput.addEventListener('input', () => {
+        const pontos = avaliarForca(senhaInput.value);
+        strengthMeter.className = 'strength-meter';
+        if (senhaInput.value.length === 0) {
+            strengthLabel.textContent = 'Mínimo de 8 caracteres';
+        } else if (pontos <= 1) {
+            strengthMeter.classList.add('strength-weak');
+            strengthLabel.textContent = 'Senha fraca';
+        } else if (pontos === 2) {
+            strengthMeter.classList.add('strength-medium');
+            strengthLabel.textContent = 'Senha média — adicione símbolos';
+        } else {
+            strengthMeter.classList.add('strength-strong');
+            strengthLabel.textContent = 'Senha forte';
+        }
+        checarConfirmacao();
+    });
+
+    function checarConfirmacao() {
+        if (confirmInput.value.length === 0) {
+            confirmBox.classList.remove('field-error', 'field-ok');
+            confirmHint.textContent = '';
+            return;
+        }
+        const igual = confirmInput.value === senhaInput.value;
+        confirmBox.classList.toggle('field-error', !igual);
+        confirmBox.classList.toggle('field-ok', igual);
+        confirmHint.textContent = igual ? '' : 'As senhas não coincidem';
+    }
+    confirmInput.addEventListener('input', checarConfirmacao);
+
+    form.addEventListener('submit', (e) => {
+        checarConfirmacao();
+        if (confirmInput.value !== senhaInput.value) {
+            e.preventDefault();
+            return;
+        }
+        if (btn.classList.contains('is-loading')) return;
+        btn.classList.add('is-loading');
+    });
+</script>
+{% endblock %}

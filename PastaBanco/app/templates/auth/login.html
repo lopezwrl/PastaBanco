@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar — BN Bank{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-shell">
+
+    <section class="auth-brand">
+        <div class="auth-brand-top">
+            <div class="auth-mark">BN</div>
+            <span>BN Bank</span>
+        </div>
+
+        <div class="auth-brand-mid">
+            <h2>Cada transferência, registrada com clareza.</h2>
+            <p>Saldo, Pix e extrato num só lugar — sem letra miúda, sem taxa escondida.</p>
+        </div>
+
+        <div class="auth-ledger">
+            <div class="auth-ledger-row"><span>Transferências por segundo</span><span>12.480</span></div>
+            <div class="auth-ledger-row"><span>Tempo médio de Pix</span><span>1,2s</span></div>
+            <div class="auth-ledger-row"><span>Disponibilidade</span><span>99,98%</span></div>
+        </div>
+    </section>
+
+    <section class="auth-form-side">
+        <div class="login-card" id="loginCard">
+
+            <h1 class="auth-form-title">Entrar</h1>
+            <p class="auth-form-subtitle">Acesse sua conta BN Bank</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" class="login-form" id="loginForm" novalidate>
+
+                {{ form.hidden_tag() }}
+
+                <div class="input-group">
+                    {{ form.email.label }}
+                    <div class="input-box {{ 'field-error' if form.email.errors }}">
+                        <i class="fas fa-envelope"></i>
+                        {{ form.email(placeholder="seuemail@exemplo.com", autocomplete="email", id="loginEmail") }}
+                    </div>
+                    {% for erro in form.email.errors %}
+                    <div class="field-hint">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="input-group">
+                    {{ form.senha.label }}
+                    <div class="input-box {{ 'field-error' if form.senha.errors }}">
+                        <i class="fas fa-lock"></i>
+                        {{ form.senha(placeholder="Digite sua senha", autocomplete="current-password", id="loginSenha") }}
+                        <button type="button" class="toggle-visibility" id="toggleSenha" aria-label="Mostrar senha">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    {% for erro in form.senha.errors %}
+                    <div class="field-hint">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <label class="remember-row">
+                    {{ form.lembrar(id="lembrar") }}
+                    <span>Manter conectado neste dispositivo</span>
+                </label>
+
+                <button type="submit" class="primary-btn" id="loginBtn">
+                    <span class="btn-label">Entrar</span>
+                    <span class="btn-spinner"><span class="spinner-ring"></span> Entrando...</span>
+                    <span class="btn-check">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Bem-vindo
+                    </span>
+                </button>
+
+                <div class="register-link">
+                    <span>Não tem uma conta?</span>
+                    <a href="{{ url_for('auth.cadastro') }}" id="createAccountLink">Criar uma conta</a>
+                </div>
+
+            </form>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('loginBtn');
+    const toggleSenha = document.getElementById('toggleSenha');
+    const senhaInput = document.getElementById('loginSenha');
+
+    toggleSenha.addEventListener('click', () => {
+        const showing = senhaInput.type === 'text';
+        senhaInput.type = showing ? 'password' : 'text';
+        toggleSenha.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    form.addEventListener('submit', () => {
+        if (btn.classList.contains('is-loading')) return;
+        btn.classList.add('is-loading');
+    });
+</script>
+{% endblock %}
