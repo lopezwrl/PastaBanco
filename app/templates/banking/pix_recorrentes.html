@@ -1,0 +1,61 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "pix-recorrentes" %}
+
+{% block title %}Pagamentos recorrentes — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-rotate"></i></div>
+        <div>
+            <h1>Pagamentos recorrentes</h1>
+            <p>Pix que se repetem automaticamente (simulação)</p>
+        </div>
+    </div>
+    <a href="{{ url_for('banking.pix_recorrente_novo') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Pix recorrente</a>
+</div>
+
+<div class="list-card">
+    {% if recorrentes %}
+    {% for r in recorrentes %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-rotate"></i></div>
+            <div>
+                <h4>{{ r.descricao or r.destinatario_nome }}</h4>
+                <p>{{ r.destinatario_nome }} · Todo dia {{ r.data_inicial.day }} · {{ r.periodicidade_label }}</p>
+            </div>
+        </div>
+        <div class="right">
+            <span class="valor">{{ r.valor_reais }}</span>
+            <span class="status-badge status-{{ r.status }}">{{ r.status }}</span>
+
+            {% if r.status == 'ativo' %}
+            <form method="POST" action="{{ url_for('banking.pix_recorrente_pausar', recorrente_id=r.id) }}" class="form-inline">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline btn-sm">Pausar</button>
+            </form>
+            {% elif r.status == 'pausado' %}
+            <form method="POST" action="{{ url_for('banking.pix_recorrente_ativar', recorrente_id=r.id) }}" class="form-inline">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline btn-sm">Ativar</button>
+            </form>
+            {% endif %}
+
+            {% if r.status != 'cancelado' %}
+            <form method="POST" action="{{ url_for('banking.pix_recorrente_cancelar', recorrente_id=r.id) }}" class="form-inline"
+                  data-confirm="Cancelar este pagamento recorrente? As próximas ocorrências agendadas também serão canceladas.">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-rotate"></i>Nenhum pagamento recorrente configurado ainda.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

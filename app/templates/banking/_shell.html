@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fase2.css') }}">
+{% block page_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+
+    <div>
+
+        <div class="logo">
+            <div class="logo-circle">BN</div>
+            <h1> BN <span>Bank</span></h1>
+        </div>
+
+        <nav class="menu">
+
+            <a href="{{ url_for('dashboard.home') }}" data-section="topo" class="{{ 'active' if secao_ativa == 'dashboard' }}">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('dashboard.pix') }}" class="{{ 'active' if secao_ativa == 'pix' }}">
+                <i class="fas fa-bolt"></i>
+                <span>Pix</span>
+            </a>
+
+            <a href="{{ url_for('banking.pix_agendados') }}" class="{{ 'active' if secao_ativa == 'pix-agendados' }}">
+                <i class="fas fa-calendar-check"></i>
+                <span>Pix agendados</span>
+            </a>
+
+            <a href="{{ url_for('banking.pix_recorrentes') }}" class="{{ 'active' if secao_ativa == 'pix-recorrentes' }}">
+                <i class="fas fa-rotate"></i>
+                <span>Pix recorrente</span>
+            </a>
+
+            <a href="{{ url_for('banking.meu_cartao') }}" class="{{ 'active' if secao_ativa == 'cartao' }}">
+                <i class="fas fa-credit-card"></i>
+                <span>Meu Cartão</span>
+            </a>
+
+            <a href="{{ url_for('banking.fatura') }}" class="{{ 'active' if secao_ativa == 'fatura' }}">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Fatura</span>
+            </a>
+
+            <a href="{{ url_for('dashboard.home') }}#investimentos">
+                <i class="fas fa-chart-line"></i>
+                <span>Investimentos</span>
+            </a>
+
+            <a href="{{ url_for('dashboard.home') }}#extrato">
+                <i class="fas fa-money-bill-transfer"></i>
+                <span>Transferências</span>
+            </a>
+
+            <span class="menu-label">Conta</span>
+
+            <a href="{{ url_for('banking.perfil') }}" class="{{ 'active' if secao_ativa == 'perfil' }}">
+                <i class="fas fa-user"></i>
+                <span>Meu Perfil</span>
+            </a>
+
+            <a href="{{ url_for('banking.notificacoes') }}" class="{{ 'active' if secao_ativa == 'notificacoes' }}">
+                <i class="fas fa-bell"></i>
+                <span>Notificações</span>
+            </a>
+
+            <a href="{{ url_for('banking.configuracoes') }}" class="{{ 'active' if secao_ativa == 'config' }}">
+                <i class="fas fa-gear"></i>
+                <span>Configurações</span>
+            </a>
+
+            <a href="{{ url_for('banking.atividade') }}" class="{{ 'active' if secao_ativa == 'atividade' }}">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>Atividade da conta</span>
+            </a>
+
+            <a href="{{ url_for('banking.sessoes') }}" class="{{ 'active' if secao_ativa == 'sessoes' }}">
+                <i class="fas fa-mobile-screen-button"></i>
+                <span>Dispositivos</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+    <a href="{{ url_for('auth.logout') }}" class="logout-link">
+        <i class="fas fa-right-from-bracket"></i>
+        <span>Sair</span>
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div></div>
+        <div class="user">
+            <a href="{{ url_for('banking.notificacoes') }}" class="bell-btn" aria-label="Notificações">
+                <i class="fas fa-bell"></i>
+                {% if notificacoes_nao_lidas %}
+                <span class="bell-badge">{{ notificacoes_nao_lidas if notificacoes_nao_lidas < 10 else '9+' }}</span>
+                {% endif %}
+            </a>
+            <div>
+                <h3>{{ current_user.nome }}</h3>
+                <p>{{ current_user.email }}</p>
+            </div>
+            <a href="{{ url_for('banking.perfil') }}" class="avatar" title="Meu Perfil">{{ current_user.iniciais }}</a>
+        </div>
+    </header>
+
+    {% block page_content %}{% endblock %}
+
+</main>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/fase2.js') }}" defer></script>
+{% block page_js %}{% endblock %}
+{% endblock %}

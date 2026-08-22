@@ -109,3 +109,21 @@ body {
         transition-duration: 0.001ms !important;
     }
 }
+
+/* =========================================================================
+   FASE 2 — Tema escuro (Configurações > Preferências)
+   Sobrescreve só a "superfície de papel" (fundo do conteúdo principal,
+   cards, textos sobre fundo claro). A sidebar já nasceu escura na FASE 1 e
+   permanece igual nos dois temas — a mudança afeta apenas .main.
+   ========================================================================= */
+html[data-theme="dark"] {
+    --paper: #0B0E17;
+    --paper-raised: #141826;
+    --line-on-paper: rgba(255, 255, 255, 0.09);
+    --line-on-paper-strong: rgba(255, 255, 255, 0.18);
+    --text-on-paper: #EEF1F8;
+    --text-on-paper-muted: #8790A6;
+    --blue-tint: rgba(62, 111, 240, 0.16);
+    --success-tint: rgba(21, 122, 79, 0.18);
+    --danger-tint: rgba(194, 56, 56, 0.18);
+}

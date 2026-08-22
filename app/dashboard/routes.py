@@ -51,9 +51,9 @@ def pix():
         valor_centavos = int((form.valor.data * 100).to_integral_value())
 
         try:
-            realizar_transferencia_pix(current_user, form.email_destino.data, valor_centavos)
+            transacao = realizar_transferencia_pix(current_user, form.email_destino.data, valor_centavos)
             flash("Pix enviado com sucesso!", "success")
-            return redirect(url_for("dashboard.home"))
+            return redirect(url_for("banking.pix_comprovante", transacao_id=transacao.id))
         except PixError as erro:
             flash(str(erro), "error")
 

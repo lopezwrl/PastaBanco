@@ -1,0 +1,52 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "sessoes" %}
+
+{% block title %}Dispositivos conectados — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('banking.configuracoes') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Configurações</a>
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-mobile-screen-button"></i></div>
+        <div>
+            <h1>Dispositivos conectados</h1>
+            <p>Sessões ativas na sua conta</p>
+        </div>
+    </div>
+    {% if sessoes|length > 1 %}
+    <form method="POST" action="{{ url_for('banking.sessoes_encerrar_outras') }}"
+          data-confirm="Encerrar todas as outras sessões, exceto esta?">
+        {{ acao_form.hidden_tag() }}
+        <button type="submit" class="btn btn-outline btn-sm">Encerrar todas as outras</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="list-card">
+    {% if sessoes %}
+    {% for s in sessoes %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-laptop"></i></div>
+            <div>
+                <h4>{{ s.dispositivo or "Dispositivo" }} {% if s.session_token == token_atual %}<span class="status-badge status-processado" style="margin-left:6px;">esta sessão</span>{% endif %}</h4>
+                <p>Último acesso: {{ s.ultimo_acesso.strftime('%d/%m/%Y às %H:%M') }}{% if s.ip %} · {{ s.ip }}{% endif %}</p>
+            </div>
+        </div>
+        <div class="right">
+            <form method="POST" action="{{ url_for('banking.sessao_encerrar', sessao_id=s.id) }}" class="form-inline"
+                  data-confirm="Encerrar esta sessão?">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline btn-sm">Encerrar sessão</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-mobile-screen"></i>Nenhuma sessão ativa encontrada.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

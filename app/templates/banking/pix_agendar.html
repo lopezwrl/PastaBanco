@@ -1,0 +1,56 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "pix-agendados" %}
+
+{% block title %}Agendar Pix — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('banking.pix_agendados') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Pix agendados</a>
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <h1>Agendar Pix</h1>
+            <p>Programe um pagamento para uma data futura</p>
+        </div>
+    </div>
+</div>
+
+<form method="POST" class="form-card">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+        {{ form.destinatario_nome.label }}
+        {{ form.destinatario_nome(placeholder="Ex: João da Silva") }}
+        {% for erro in form.destinatario_nome.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+    </div>
+
+    <div class="form-group">
+        {{ form.destinatario_chave.label }}
+        {{ form.destinatario_chave(placeholder="CPF, email, telefone ou chave aleatória") }}
+        {% for erro in form.destinatario_chave.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.valor.label }}
+            {{ form.valor(placeholder="0,00", **{"data-valor-money": "1"}) }}
+            {% for erro in form.valor.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.data_pagamento.label }}
+            {{ form.data_pagamento() }}
+            {% for erro in form.data_pagamento.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form.descricao.label }}
+        {{ form.descricao(placeholder="Ex: Aluguel de agosto") }}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">{{ form.submit.label.text }}</button>
+</form>
+
+{% endblock %}

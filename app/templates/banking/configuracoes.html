@@ -1,0 +1,128 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "config" %}
+
+{% block title %}Configurações — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-gear"></i></div>
+        <div>
+            <h1>Configurações</h1>
+            <p>Conta, segurança e preferências</p>
+        </div>
+    </div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:24px; max-width: 640px;">
+
+    <!-- Conta -->
+    <div class="form-card">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:16px;">Conta</h3>
+
+        <div class="switch-row">
+            <div>
+                <h4>Dados pessoais</h4>
+                <p>Nome, email e informações do perfil</p>
+            </div>
+            <a href="{{ url_for('banking.perfil') }}" class="btn btn-outline btn-sm">Alterar dados</a>
+        </div>
+
+        <form method="POST" action="{{ url_for('banking.configuracoes_senha') }}" style="margin-top: 14px;">
+            {{ senha_form.hidden_tag() }}
+            <h4 style="font-size:14px; font-weight:600; margin-bottom:12px;">Alterar senha</h4>
+
+            <div class="form-group">
+                {{ senha_form.senha_atual.label }}
+                {{ senha_form.senha_atual() }}
+                {% for erro in senha_form.senha_atual.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    {{ senha_form.nova_senha.label }}
+                    {{ senha_form.nova_senha() }}
+                    {% for erro in senha_form.nova_senha.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ senha_form.confirmar_senha.label }}
+                    {{ senha_form.confirmar_senha() }}
+                    {% for erro in senha_form.confirmar_senha.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ senha_form.submit.label.text }}</button>
+        </form>
+    </div>
+
+    <!-- Segurança -->
+    <div class="form-card">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:6px;">Segurança</h3>
+
+        <div class="switch-row">
+            <div>
+                <h4>Sessões ativas</h4>
+                <p>Veja e encerre dispositivos conectados à sua conta</p>
+            </div>
+            <a href="{{ url_for('banking.sessoes') }}" class="btn btn-outline btn-sm">Ver sessões</a>
+        </div>
+
+        <div class="switch-row">
+            <div>
+                <h4>Histórico de acessos</h4>
+                <p>Últimos logins realizados na sua conta</p>
+            </div>
+            <a href="{{ url_for('banking.atividade') }}" class="btn btn-outline btn-sm">Ver atividade</a>
+        </div>
+
+        <div class="switch-row">
+            <div>
+                <h4>Bloquear conta</h4>
+                <p>Impede novos acessos até contato com o suporte</p>
+            </div>
+            <form method="POST" action="{{ url_for('banking.configuracoes_bloquear_conta') }}"
+                  data-confirm="Tem certeza? Sua conta será bloqueada e você será desconectado imediatamente.">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-danger btn-sm">Bloquear conta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preferências -->
+    <div class="form-card">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:16px;">Preferências</h3>
+
+        <form method="POST" action="{{ url_for('banking.configuracoes_preferencias') }}">
+            {{ preferencias_form.hidden_tag() }}
+
+            <div class="form-group">
+                <label>Tema</label>
+                <div class="tema-opcoes">
+                    <div class="tema-opcao">
+                        <input type="radio" name="tema" id="temaClaro" value="light"
+                               {{ 'checked' if preferencias_form.tema.data == 'light' }} data-auto-submit>
+                        <label for="temaClaro"><i class="fas fa-sun"></i> Claro</label>
+                    </div>
+                    <div class="tema-opcao">
+                        <input type="radio" name="tema" id="temaEscuro" value="dark"
+                               {{ 'checked' if preferencias_form.tema.data == 'dark' }} data-auto-submit>
+                        <label for="temaEscuro"><i class="fas fa-moon"></i> Escuro</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="switch-row">
+                <div>
+                    <h4>Notificações por email</h4>
+                    <p>Receber avisos importantes também por email</p>
+                </div>
+                <label class="switch">
+                    {{ preferencias_form.notificacoes_email_ativas(**{"data-auto-submit": "1"}) }}
+                    <span class="track"></span>
+                </label>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

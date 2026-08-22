@@ -1,0 +1,38 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "atividade" %}
+
+{% block title %}Atividade da conta — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('banking.configuracoes') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Configurações</a>
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-clock-rotate-left"></i></div>
+        <div>
+            <h1>Atividade da conta</h1>
+            <p>Últimos acessos registrados</p>
+        </div>
+    </div>
+</div>
+
+<div class="list-card">
+    {% if eventos %}
+    {% for e in eventos %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-right-to-bracket"></i></div>
+            <div>
+                <h4>{{ "Login realizado" if e.tipo == "login" else e.tipo|capitalize }}</h4>
+                <p>{{ e.criado_em.strftime('%d/%m/%Y às %H:%M') }}{% if e.dispositivo %} · {{ e.dispositivo }}{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-clock"></i>Nenhum acesso registrado ainda.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

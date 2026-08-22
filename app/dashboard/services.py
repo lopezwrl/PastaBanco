@@ -315,13 +315,14 @@ def realizar_transferencia_pix(usuario_origem, email_destino: str, valor_centavo
         conta_origem.saldo_centavos -= valor_centavos
         conta_destino.saldo_centavos += valor_centavos
 
-        db.session.add(Transacao(
+        transacao_saida = Transacao(
             conta_id=conta_origem.id,
             nome=f"Pix para {usuario_destino.nome}",
             tipo="Pix enviado",
             categoria=CATEGORIA_PADRAO,
             valor_centavos=-valor_centavos,
-        ))
+        )
+        db.session.add(transacao_saida)
         db.session.add(Transacao(
             conta_id=conta_destino.id,
             nome=f"Pix de {usuario_origem.nome}",
@@ -330,9 +331,14 @@ def realizar_transferencia_pix(usuario_origem, email_destino: str, valor_centavo
             valor_centavos=valor_centavos,
         ))
 
+        # FASE 2: notificações reais para quem envia e quem recebe
+        from ..banking.services import notificar_pix_enviado, notificar_pix_recebido
+        notificar_pix_enviado(usuario_origem, valor_centavos)
+        notificar_pix_recebido(usuario_destino, valor_centavos)
+
         db.session.commit()
     except Exception:
         db.session.rollback()
         raise PixError("Não foi possível concluir a transferência. Tente novamente.")
 
-    return conta_origem
+    return transacao_saida

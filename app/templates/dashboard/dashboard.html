@@ -5,6 +5,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/financial-hub.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fase2.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -41,9 +42,24 @@
                 <span>Pix</span>
             </a>
 
-            <a href="#cartoes" data-section="cartoes">
+            <a href="{{ url_for('banking.pix_agendados') }}" data-section="pix-agendados">
+                <i class="fas fa-calendar-check"></i>
+                <span>Pix agendados</span>
+            </a>
+
+            <a href="{{ url_for('banking.pix_recorrentes') }}" data-section="pix-recorrentes">
+                <i class="fas fa-rotate"></i>
+                <span>Pix recorrente</span>
+            </a>
+
+            <a href="{{ url_for('banking.meu_cartao') }}" data-section="cartao">
                 <i class="fas fa-credit-card"></i>
-                <span>Cartões</span>
+                <span>Meu Cartão</span>
+            </a>
+
+            <a href="{{ url_for('banking.fatura') }}" data-section="fatura">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Fatura</span>
             </a>
 
             <a href="#investimentos" data-section="investimentos">
@@ -56,9 +72,26 @@
                 <span>Transferências</span>
             </a>
 
-            <a href="#" data-section="config">
+            <span class="menu-label">Conta</span>
+
+            <a href="{{ url_for('banking.perfil') }}" data-section="perfil">
+                <i class="fas fa-user"></i>
+                <span>Meu Perfil</span>
+            </a>
+
+            <a href="{{ url_for('banking.configuracoes') }}" data-section="config">
                 <i class="fas fa-gear"></i>
                 <span>Configurações</span>
+            </a>
+
+            <a href="{{ url_for('banking.atividade') }}" data-section="atividade">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>Atividade da conta</span>
+            </a>
+
+            <a href="{{ url_for('banking.sessoes') }}" data-section="sessoes">
+                <i class="fas fa-mobile-screen-button"></i>
+                <span>Dispositivos</span>
             </a>
 
         </nav>
@@ -87,14 +120,21 @@
 
         <div class="user">
 
+            <a href="{{ url_for('banking.notificacoes') }}" class="bell-btn" aria-label="Notificações">
+                <i class="fas fa-bell"></i>
+                {% if notificacoes_nao_lidas %}
+                <span class="bell-badge">{{ notificacoes_nao_lidas if notificacoes_nao_lidas < 10 else '9+' }}</span>
+                {% endif %}
+            </a>
+
             <div>
                 <h3 id="saudacao">{{ saudacao }}, {{ usuario.nome }}</h3>
                 <p>Bem-vindo à sua Central Financeira</p>
             </div>
 
-            <div class="avatar">
+            <a href="{{ url_for('banking.perfil') }}" class="avatar" title="Meu Perfil">
                 {{ usuario.nome[:2]|upper }}
-            </div>
+            </a>
 
         </div>
 
