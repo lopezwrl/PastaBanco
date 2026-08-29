@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Pix — BN Bank{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pix.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pix-shell">
+
+    <a href="{{ url_for('dashboard.home') }}" class="pix-back" aria-label="Voltar para o dashboard">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+
+    <div class="pix-ticket">
+
+        <div class="pix-ticket-head">
+            <span class="pix-label">Transferência Pix</span>
+            <div class="pix-icon"><i class="fas fa-bolt"></i></div>
+        </div>
+
+        <div class="pix-ticket-balance">
+            Saldo disponível <span>{{ conta.saldo_reais }}</span>
+        </div>
+
+        <div class="pix-perforation"></div>
+
+        <form method="POST" action="{{ url_for('dashboard.pix') }}" class="pix-ticket-body" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="pix-amount-group">
+                <label for="{{ form.valor.id }}">Valor a transferir</label>
+                <div class="pix-amount-input-wrap">
+                    <span class="currency">R$</span>
+                    {{ form.valor(placeholder="0,00", inputmode="decimal") }}
+                </div>
+                {% for erro in form.valor.errors %}
+                <div class="field-hint">{{ erro }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="pix-field">
+                {{ form.email_destino.label }}
+                <div class="input-box {{ 'field-error' if form.email_destino.errors }}">
+                    <i class="fas fa-envelope"></i>
+                    {{ form.email_destino(placeholder="email@destinatario.com", autocomplete="off") }}
+                </div>
+                {% for erro in form.email_destino.errors %}
+                <div class="field-hint">{{ erro }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="pix-submit">
+                <i class="fas fa-paper-plane"></i>
+                Transferir agora
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // O campo é exibido formatado (1.234,56) pra leitura humana, mas o
+    // backend (WTForms DecimalField) espera formato simples (1234.56).
+    // Convertemos só no instante do submit, sem mexer no que a pessoa vê.
+    document.querySelector('.pix-ticket-body').addEventListener('submit', (e) => {
+        const campo = document.querySelector('.pix-amount-input-wrap input');
+        if (campo && campo.value) {
+            campo.value = campo.value.replace(/\./g, '').replace(',', '.');
+        }
+    });
+</script>
+{% endblock %}

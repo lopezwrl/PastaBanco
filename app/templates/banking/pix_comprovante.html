@@ -1,0 +1,47 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "pix" %}
+
+{% block title %}Comprovante — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('dashboard.home') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Voltar ao início</a>
+
+<div class="comprovante-wrap">
+    <div class="comprovante-card">
+        <div class="comprovante-check"><i class="fas fa-check"></i></div>
+        <h2>Pix realizado com sucesso</h2>
+
+        <p style="font-size:12px; color: var(--text-on-paper-muted); text-transform:uppercase; letter-spacing:0.05em;">Valor</p>
+        <div class="comprovante-valor">{{ t.valor_reais.lstrip('+-') }}</div>
+
+        <div class="comprovante-linha">
+            <span>Destinatário</span>
+            <span>{{ t.nome.split(' ', 1)[1] if ' ' in t.nome else t.nome }}</span>
+        </div>
+        <div class="comprovante-linha">
+            <span>Data</span>
+            <span>{{ t.criado_em.strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="comprovante-linha">
+            <span>Horário</span>
+            <span>{{ t.criado_em.strftime('%H:%M') }}</span>
+        </div>
+        <div class="comprovante-linha">
+            <span>ID da transação</span>
+            <span>PIX{{ "%010d"|format(t.id) }}</span>
+        </div>
+        <div class="comprovante-linha">
+            <span>Status</span>
+            <span style="color: var(--success);">Concluído</span>
+        </div>
+
+        <div class="comprovante-acoes">
+            <a href="{{ url_for('banking.pix_comprovante_pdf', transacao_id=t.id) }}" class="btn btn-primary btn-block">
+                <i class="fas fa-file-arrow-down"></i> Baixar comprovante PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

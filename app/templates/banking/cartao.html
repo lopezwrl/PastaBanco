@@ -1,0 +1,175 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "cartao" %}
+
+{% block title %}Meu Cartão — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-credit-card"></i></div>
+        <div>
+            <h1>Meu Cartão</h1>
+            <p>Seu cartão digital BN Bank</p>
+        </div>
+    </div>
+</div>
+
+<div class="cartao-wrap">
+
+    <div class="credit-card {{ 'bloqueado' if not cartao.esta_ativo }}">
+        {% if not cartao.esta_ativo %}
+        <span class="credit-card-status">Bloqueado</span>
+        {% endif %}
+
+        <div class="credit-card-top">
+            <div>
+                <div class="credit-card-brand">BN Bank</div>
+                <span class="credit-card-tipo">Cartão físico</span>
+            </div>
+            <div class="credit-card-chip"></div>
+        </div>
+
+        <div class="credit-card-numero">
+            <span id="cartaoNumero"
+                  data-real="{{ cartao.numero }}"
+                  data-mascarado="{{ cartao.numero_mascarado }}"
+                  data-revelado="0">{{ cartao.numero_mascarado }}</span>
+            <button type="button" class="credit-card-eye" data-toggle-secret="cartaoNumero" aria-label="Mostrar número">
+                <i class="fas fa-eye"></i>
+            </button>
+        </div>
+
+        <div class="credit-card-bottom">
+            <div class="credit-card-field">
+                <span>Titular</span>
+                <b>{{ current_user.nome|upper }}</b>
+            </div>
+            <div class="credit-card-field">
+                <span>Validade</span>
+                <b>{{ cartao.validade_formatada }}</b>
+            </div>
+            <div class="credit-card-field">
+                <span>CVV</span>
+                <b style="display:inline-flex; align-items:center; gap:6px;">
+                    <span id="cartaoCvv"
+                          data-real="{{ cartao.cvv }}"
+                          data-mascarado="{{ cartao.cvv_mascarado }}"
+                          data-revelado="0">{{ cartao.cvv_mascarado }}</span>
+                    <button type="button" class="credit-card-eye" data-toggle-secret="cartaoCvv" aria-label="Mostrar CVV" style="width:20px;height:20px;">
+                        <i class="fas fa-eye" style="font-size:9px;"></i>
+                    </button>
+                </b>
+            </div>
+            <div class="credit-card-field">
+                <span>Bandeira</span>
+                <b>{{ cartao.bandeira }}</b>
+            </div>
+        </div>
+    </div>
+
+    <p class="credit-card-sim"><i class="fas fa-circle-info"></i> Ambiente de simulação — este cartão não realiza cobranças reais.</p>
+
+    <div class="acoes-linha">
+        {% if cartao.esta_ativo %}
+        <form method="POST" action="{{ url_for('banking.cartao_bloquear', cartao_id=cartao.id) }}"
+              data-confirm="Tem certeza que deseja bloquear seu cartão?">
+            {{ acao_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-lock"></i> Bloquear cartão</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('banking.cartao_desbloquear', cartao_id=cartao.id) }}">
+            {{ acao_form.hidden_tag() }}
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-lock-open"></i> Desbloquear cartão</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="limit-grid">
+        <div class="limit-box">
+            <span>Limite</span>
+            <b>{{ cartao.limite_total_reais }}</b>
+        </div>
+        <div class="limit-box">
+            <span>Utilizado</span>
+            <b>{{ cartao.limite_utilizado_reais }}</b>
+            <div class="limit-bar">
+                <div class="limit-bar-fill" style="width: {{ ((cartao.limite_utilizado_centavos / cartao.limite_total_centavos * 100) if cartao.limite_total_centavos else 0)|round(1) }}%;"></div>
+            </div>
+        </div>
+        <div class="limit-box">
+            <span>Disponível</span>
+            <b>{{ cartao.limite_disponivel_reais }}</b>
+        </div>
+    </div>
+
+    <div class="cartoes-virtuais">
+
+        <div class="page-head" style="margin-bottom:14px;">
+            <div class="page-head-title" style="gap:10px;">
+                <h1 style="font-size:16px;">Cartões virtuais</h1>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('banking.cartao_virtual_gerar') }}" class="form-card" style="margin-bottom: 18px;">
+            {{ form_virtual.hidden_tag() }}
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_virtual.apelido.label }}
+                    {{ form_virtual.apelido(placeholder="Ex: Assinaturas") }}
+                </div>
+                <div class="form-group">
+                    {{ form_virtual.limite.label }}
+                    {{ form_virtual.limite(**{"data-valor-money": "1"}) }}
+                    {% for erro in form_virtual.limite.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Gerar cartão virtual</button>
+        </form>
+
+        {% if virtuais %}
+        {% for v in virtuais %}
+        <div class="virtual-card-item">
+            <div class="virtual-card-info">
+                <div class="virtual-card-icon"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <h4>{{ v.apelido or "Cartão virtual" }}</h4>
+                    <p id="virtualNumero{{ v.id }}"
+                       data-real="{{ v.numero }}" data-mascarado="{{ v.numero_mascarado }}" data-revelado="0">{{ v.numero_mascarado }}</p>
+                </div>
+            </div>
+            <div class="right acoes-linha">
+                <span class="status-badge status-{{ v.status }}">{{ v.status }}</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-toggle-secret="virtualNumero{{ v.id }}">
+                    <i class="fas fa-eye"></i>
+                </button>
+                {% if v.status == 'ativo' %}
+                <form method="POST" action="{{ url_for('banking.cartao_bloquear', cartao_id=v.id) }}" class="form-inline">
+                    {{ acao_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-outline btn-sm">Bloquear</button>
+                </form>
+                {% elif v.status == 'bloqueado' %}
+                <form method="POST" action="{{ url_for('banking.cartao_desbloquear', cartao_id=v.id) }}" class="form-inline">
+                    {{ acao_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-outline btn-sm">Desbloquear</button>
+                </form>
+                {% endif %}
+                {% if v.status != 'revogado' %}
+                <form method="POST" action="{{ url_for('banking.cartao_revogar', cartao_id=v.id) }}" class="form-inline"
+                      data-confirm="Excluir este cartão virtual? Essa ação não pode ser desfeita.">
+                    {{ acao_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state-fase2"><i class="fas fa-wallet"></i>Você ainda não gerou nenhum cartão virtual.</div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

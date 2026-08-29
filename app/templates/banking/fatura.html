@@ -1,0 +1,82 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "fatura" %}
+
+{% block title %}Fatura — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div>
+            <h1>Fatura</h1>
+            <p>Cartão {{ cartao.numero_mascarado }}</p>
+        </div>
+    </div>
+    <span class="status-badge status-{{ fatura.status }}">
+        {% if fatura.status == 'vencida' %}Vencida
+        {% elif fatura.status == 'proxima_vencimento' %}Vence em breve
+        {% else %}Em aberto{% endif %}
+    </span>
+</div>
+
+<div class="fatura-hero">
+    <div>
+        <p class="label">Fatura atual</p>
+        <h2>{{ fatura.valor_atual_reais }}</h2>
+    </div>
+    <div class="venc">
+        <span>Vencimento</span>
+        <b>{{ fatura.vencimento.strftime('%d/%m/%Y') }}</b>
+    </div>
+</div>
+
+<div class="fatura-stats">
+    <div class="limit-box">
+        <span>Limite total</span>
+        <b>{{ fatura.limite_total_reais }}</b>
+    </div>
+    <div class="limit-box">
+        <span>Limite disponível</span>
+        <b>{{ fatura.limite_disponivel_reais }}</b>
+    </div>
+    <div class="limit-box">
+        <span>Fechamento</span>
+        <b>{{ fatura.fechamento.strftime('%d/%m/%Y') }}</b>
+    </div>
+</div>
+
+<div class="fatura-stats" style="grid-template-columns: repeat(2, 1fr); margin-top: -10px;">
+    <div class="limit-box">
+        <span>Valor pago</span>
+        <b>{{ fatura.valor_pago_reais }}</b>
+    </div>
+    <div class="limit-box">
+        <span>Valor restante</span>
+        <b>{{ fatura.valor_restante_reais }}</b>
+    </div>
+</div>
+
+<div class="page-head" style="margin: 26px 0 14px;">
+    <div class="page-head-title" style="gap:10px;">
+        <h1 style="font-size:16px;">Compras da fatura</h1>
+    </div>
+</div>
+
+<div class="fatura-compras">
+    {% if fatura.compras %}
+    {% for compra in fatura.compras %}
+    <div class="fatura-compra">
+        <div class="info">
+            <h4>{{ compra.nome }}</h4>
+            <p>{{ compra.criado_em.strftime('%d/%m/%Y') }} · {{ compra.categoria }}{% if compra.parcelas is defined and compra.parcelas and compra.parcelas > 1 %} · {{ compra.parcelas }}x{% endif %}</p>
+        </div>
+        <div class="valor">{{ compra.valor_reais }}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-receipt"></i>Nenhuma compra lançada nesta fatura ainda.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

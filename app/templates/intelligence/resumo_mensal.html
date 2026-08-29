@@ -1,0 +1,120 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "resumo-mensal" %}
+
+{% block title %}Resumo do mês — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-calendar-days"></i></div>
+        <div>
+            <h1>Resumo do mês</h1>
+            <p>Visão consolidada de {{ resumo.mes_label }}</p>
+        </div>
+    </div>
+    <a href="{{ url_for('intelligence.relatorio') }}" class="btn btn-outline"><i class="fas fa-file-arrow-down"></i> Gerar relatório</a>
+</div>
+
+<div class="resumo-mes-hero">
+    <div class="mes">Economia de {{ resumo.mes_label }}</div>
+    <h2>{{ '−' if resumo.economia_negativa else '' }}{{ resumo.economia_reais }}</h2>
+    {% if resumo.variacao_economia is not none %}
+    <p style="font-size:13px; color: var(--text-on-ink-muted); margin-top:6px;">
+        {{ 'alta' if resumo.variacao_economia >= 0 else 'queda' }} de {{ resumo.variacao_economia|abs }}% em relação ao mês anterior
+    </p>
+    {% endif %}
+</div>
+
+<div class="stat-cards">
+    <div class="stat-card">
+        <span>Total recebido</span>
+        <b class="positivo">{{ resumo.entradas_reais }}</b>
+    </div>
+    <div class="stat-card">
+        <span>Total gasto</span>
+        <b class="negativo">{{ resumo.gastos_reais }}</b>
+    </div>
+    <div class="stat-card">
+        <span>Maior categoria</span>
+        <b>{{ resumo.maior_categoria.categoria if resumo.maior_categoria else '—' }}</b>
+    </div>
+    <div class="stat-card">
+        <span>Total investido</span>
+        <b>{{ resumo.total_investido_reais }}</b>
+    </div>
+</div>
+
+{% if resumo.maior_gasto %}
+<div class="page-head" style="margin-bottom:14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Maior gasto do mês</h1></div>
+</div>
+<div class="list-card" style="margin-bottom:26px;">
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-receipt"></i></div>
+            <div>
+                <h4>{{ resumo.maior_gasto.nome }}</h4>
+                <p>{{ resumo.maior_gasto.criado_em.strftime('%d/%m/%Y') }} · {{ resumo.maior_gasto.categoria }}</p>
+            </div>
+        </div>
+        <div class="valor">{{ resumo.maior_gasto.valor_reais }}</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="page-head" style="margin-bottom:14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Gastos por categoria</h1></div>
+</div>
+<div class="list-card" style="margin-bottom:26px;">
+    {% if resumo.categorias %}
+    {% for c in resumo.categorias %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-tag"></i></div>
+            <div><h4>{{ c.categoria }}</h4><p>{{ c.percentual }}% do total gasto</p></div>
+        </div>
+        <div class="valor">{{ c.valor_reais }}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-tag"></i>Nenhum gasto registrado neste mês.</div>
+    {% endif %}
+</div>
+
+<div class="page-head" style="margin-bottom:14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Evolução das metas</h1></div>
+</div>
+<div class="list-card" style="margin-bottom:26px;">
+    {% if resumo.metas_ativas %}
+    {% for meta in resumo.metas_ativas %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-bullseye"></i></div>
+            <div><h4>{{ meta.nome }}</h4><p>{{ meta.valor_atual_reais }} de {{ meta.valor_objetivo_reais }}</p></div>
+        </div>
+        <div class="valor">{{ meta.progresso_percentual }}%</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-bullseye"></i>Nenhuma meta ativa no momento.</div>
+    {% endif %}
+</div>
+
+{% if insights %}
+<div class="page-head" style="margin-bottom:14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Insights</h1></div>
+</div>
+<div class="list-card">
+    {% for item in insights %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box destaque"><i class="fas {{ item.icone }}"></i></div>
+            <p style="font-size:13.5px;">{{ item.texto }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

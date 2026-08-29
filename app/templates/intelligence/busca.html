@@ -1,0 +1,45 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "busca" %}
+
+{% block title %}Busca financeira — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-magnifying-glass-dollar"></i></div>
+        <div>
+            <h1>Busca financeira</h1>
+            <p>Pesquise seu histórico em linguagem natural</p>
+        </div>
+    </div>
+</div>
+
+<form method="GET" class="busca-box">
+    <input type="text" name="q" value="{{ termo }}" placeholder='Ex: "Pix de João", "alimentação", "gastos acima de R$ 500"' autofocus>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
+<p class="busca-dica">Você também pode tentar: "compras de agosto", "recebi este mês", "transporte".</p>
+
+{% if termo %}
+<div class="list-card">
+    {% if resultados %}
+    {% for t in resultados %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas {{ 'fa-arrow-down' if t.is_entrada else 'fa-arrow-up' }}"></i></div>
+            <div>
+                <h4>{{ t.nome }}</h4>
+                <p>{{ t.criado_em.strftime('%d/%m/%Y') }} · {{ t.categoria }} · {{ t.tipo }}</p>
+            </div>
+        </div>
+        <div class="valor" style="color: {{ 'var(--success)' if t.is_entrada else 'var(--text-on-paper)' }};">{{ t.valor_reais }}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-magnifying-glass"></i>Nenhum resultado encontrado para "{{ termo }}".</div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

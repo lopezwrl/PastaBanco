@@ -1,0 +1,34 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "resumo-mensal" %}
+
+{% block title %}Gerar relatório — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('intelligence.resumo_mensal') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Resumo do mês</a>
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-file-arrow-down"></i></div>
+        <div>
+            <h1>Relatório financeiro</h1>
+            <p>Exporte um PDF com o panorama completo da sua conta</p>
+        </div>
+    </div>
+</div>
+
+<div class="form-card">
+    <h3 style="font-size:14px; font-weight:600; margin-bottom:10px;">O relatório inclui:</h3>
+    <ul style="font-size:13.5px; color: var(--text-on-paper-muted); line-height:2; padding-left: 18px;">
+        <li>Resumo financeiro do mês (entradas, saídas, economia)</li>
+        <li>Gastos por categoria</li>
+        <li>Progresso das suas metas ativas</li>
+        <li>Investimentos e rentabilidade</li>
+        <li>Insights financeiros do período</li>
+    </ul>
+    <a href="{{ url_for('intelligence.relatorio_pdf') }}" class="btn btn-primary btn-block" style="margin-top:16px;">
+        <i class="fas fa-file-arrow-down"></i> Baixar relatório em PDF
+    </a>
+</div>
+
+{% endblock %}

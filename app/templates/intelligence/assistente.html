@@ -1,0 +1,131 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "assistente" %}
+
+{% block title %}Assistente Financeiro — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+        <div>
+            <h1>Assistente Financeiro</h1>
+            <p>Converse sobre os seus próprios dados financeiros</p>
+        </div>
+    </div>
+</div>
+
+<div class="chat-wrap">
+
+    {% if not ia_configurada %}
+    <div class="chat-aviso">
+        <i class="fas fa-circle-info"></i>
+        Assistente de IA não configurado. Configure a variável de ambiente <code>AI_API_KEY</code> para habilitá-lo.
+    </div>
+    {% endif %}
+
+    <div class="chat-mensagens" id="chatMensagens">
+        {% if not mensagens %}
+        <div class="chat-vazio" id="chatVazio">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            Pergunte algo sobre suas finanças — os dados usados são só os seus.
+        </div>
+        {% else %}
+        {% for m in mensagens %}
+        <div class="chat-bolha {{ m.papel }}">{{ m.conteudo }}</div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="chat-sugestoes" id="chatSugestoes">
+        {% for sugestao in sugestoes %}
+        <button type="button" class="chip-sugestao" data-pergunta="{{ sugestao }}">{{ sugestao }}</button>
+        {% endfor %}
+    </div>
+
+    <form class="chat-form" id="chatForm">
+        {{ form.hidden_tag() }}
+        <input type="text" id="chatInput" placeholder="Pergunte sobre seus gastos, metas, investimentos..." maxlength="300" autocomplete="off">
+        <button type="submit" id="chatEnviar" aria-label="Enviar"><i class="fas fa-paper-plane"></i></button>
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const mensagensEl = document.getElementById('chatMensagens');
+    const vazioEl = document.getElementById('chatVazio');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('chatInput');
+    const botaoEnviar = document.getElementById('chatEnviar');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    function adicionarBolha(texto, papel) {
+        if (vazioEl) vazioEl.remove();
+        const div = document.createElement('div');
+        div.className = 'chat-bolha ' + papel;
+        div.textContent = texto;
+        mensagensEl.appendChild(div);
+        mensagensEl.scrollTop = mensagensEl.scrollHeight;
+        return div;
+    }
+
+    function mostrarDigitando() {
+        const div = document.createElement('div');
+        div.className = 'chat-digitando';
+        div.id = 'chatDigitando';
+        div.innerHTML = '<span></span><span></span><span></span>';
+        mensagensEl.appendChild(div);
+        mensagensEl.scrollTop = mensagensEl.scrollHeight;
+    }
+    function removerDigitando() {
+        document.getElementById('chatDigitando')?.remove();
+    }
+
+    async function enviarPergunta(pergunta) {
+        pergunta = pergunta.trim();
+        if (!pergunta) return;
+
+        adicionarBolha(pergunta, 'usuario');
+        input.value = '';
+        input.disabled = true;
+        botaoEnviar.disabled = true;
+        mostrarDigitando();
+
+        try {
+            const resposta = await fetch("{{ url_for('intelligence.assistente_perguntar') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({ pergunta }),
+            });
+            const dados = await resposta.json();
+            removerDigitando();
+            if (resposta.ok) {
+                adicionarBolha(dados.resposta, 'assistente');
+            } else {
+                adicionarBolha(dados.erro || 'Não foi possível processar sua pergunta agora.', 'assistente');
+            }
+        } catch (erro) {
+            removerDigitando();
+            adicionarBolha('Não foi possível falar com o assistente agora. Verifique sua conexão.', 'assistente');
+        } finally {
+            input.disabled = false;
+            botaoEnviar.disabled = false;
+            input.focus();
+        }
+    }
+
+    form.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        enviarPergunta(input.value);
+    });
+
+    document.querySelectorAll('.chip-sugestao').forEach((chip) => {
+        chip.addEventListener('click', () => enviarPergunta(chip.dataset.pergunta));
+    });
+});
+</script>
+{% endblock %}

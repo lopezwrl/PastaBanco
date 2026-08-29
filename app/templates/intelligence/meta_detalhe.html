@@ -1,0 +1,126 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "metas" %}
+
+{% block title %}{{ meta.nome }} — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<a href="{{ url_for('intelligence.metas') }}" class="btn-voltar"><i class="fas fa-arrow-left"></i> Minhas Metas</a>
+
+<div class="meta-hero">
+    <div class="meta-hero-top">
+        <div>
+            <h2>{{ meta.nome }}</h2>
+            <span class="categoria-tag">{{ meta.categoria }}</span>
+        </div>
+        <span class="status-badge status-{{ 'processado' if meta.status == 'concluida' else ('cancelado' if meta.status == 'cancelada' else 'ativo') }}">
+            {{ {'ativa': 'em andamento', 'concluida': 'concluída', 'cancelada': 'cancelada'}[meta.status] }}
+        </span>
+    </div>
+
+    <div class="meta-hero-valores">
+        <span class="atual">{{ meta.valor_atual_reais }}</span>
+        <span class="objetivo">de {{ meta.valor_objetivo_reais }}</span>
+    </div>
+    <div class="limit-bar"><div class="limit-bar-fill" style="width: {{ meta.progresso_percentual }}%;"></div></div>
+
+    <div class="meta-hero-stats">
+        <div>
+            <span>Progresso</span>
+            <b>{{ meta.progresso_percentual }}%</b>
+        </div>
+        <div>
+            <span>Valor restante</span>
+            <b>{{ meta.valor_restante_reais }}</b>
+        </div>
+        <div>
+            <span>Prazo</span>
+            <b>{{ meta.prazo.strftime('%d/%m/%Y') if meta.prazo else 'Sem prazo definido' }}</b>
+        </div>
+    </div>
+</div>
+
+{% if meta.status == 'ativa' and meta.economia_mensal_sugerida_centavos %}
+<div class="meta-dica">
+    <i class="fas fa-lightbulb"></i>
+    <span>Você precisa economizar aproximadamente <b>{{ meta._fmt(meta.economia_mensal_sugerida_centavos) }}</b> por mês
+    para atingir essa meta até {{ meta.prazo.strftime('%d/%m/%Y') }}. Essa é apenas uma estimativa, não uma garantia.</span>
+</div>
+{% endif %}
+
+{% if meta.status == 'ativa' %}
+<div class="form-row" style="align-items: start; margin-bottom: 24px;">
+
+    <form method="POST" action="{{ url_for('intelligence.meta_contribuir', meta_id=meta.id) }}" class="form-card">
+        {{ contribuicao_form.hidden_tag() }}
+        <h3 style="font-size:14px; font-weight:600; margin-bottom:14px;"><i class="fas fa-plus"></i> Adicionar dinheiro</h3>
+        <div class="form-group">
+            {{ contribuicao_form.valor.label }}
+            {{ contribuicao_form.valor(placeholder="0,00", **{"data-valor-money": "1"}) }}
+        </div>
+        <div class="form-group">
+            {{ contribuicao_form.data.label }}
+            {{ contribuicao_form.data() }}
+        </div>
+        <div class="form-group">
+            {{ contribuicao_form.observacao.label }}
+            {{ contribuicao_form.observacao(placeholder="Opcional") }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ contribuicao_form.submit.label.text }}</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('intelligence.meta_retirar', meta_id=meta.id) }}" class="form-card">
+        {{ retirada_form.hidden_tag() }}
+        <h3 style="font-size:14px; font-weight:600; margin-bottom:14px;"><i class="fas fa-minus"></i> Retirar valor</h3>
+        <div class="form-group">
+            {{ retirada_form.valor.label }}
+            {{ retirada_form.valor(placeholder="0,00", **{"data-valor-money": "1"}) }}
+        </div>
+        <div class="form-group">
+            {{ retirada_form.data.label }}
+            {{ retirada_form.data() }}
+        </div>
+        <div class="form-group">
+            {{ retirada_form.observacao.label }}
+            {{ retirada_form.observacao(placeholder="Opcional") }}
+        </div>
+        <button type="submit" class="btn btn-outline btn-block">{{ retirada_form.submit.label.text }}</button>
+    </form>
+
+</div>
+
+<form method="POST" action="{{ url_for('intelligence.meta_cancelar', meta_id=meta.id) }}"
+      data-confirm="Cancelar esta meta? Ela deixará de aparecer como ativa." style="margin-bottom: 24px;">
+    {{ acao_form.hidden_tag() }}
+    <button type="submit" class="btn btn-danger btn-sm">Cancelar meta</button>
+</form>
+{% endif %}
+
+<div class="page-head" style="margin-bottom: 14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Histórico</h1></div>
+</div>
+
+<div class="list-card">
+    {% if historico %}
+    {% for h in historico %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas {{ 'fa-arrow-up' if h.tipo == 'contribuicao' else 'fa-arrow-down' }}"></i></div>
+            <div>
+                <h4>{{ 'Contribuição' if h.tipo == 'contribuicao' else 'Retirada' }}</h4>
+                <p>{{ h.data.strftime('%d/%m/%Y') }}{% if h.observacao %} · {{ h.observacao }}{% endif %}</p>
+            </div>
+        </div>
+        <div class="right">
+            <span class="valor" style="color: {{ 'var(--success)' if h.tipo == 'contribuicao' else 'var(--danger)' }};">
+                {{ '+' if h.tipo == 'contribuicao' else '−' }}{{ h.valor_reais }}
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-clock-rotate-left"></i>Nenhuma movimentação registrada ainda.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

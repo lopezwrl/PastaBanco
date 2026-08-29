@@ -1,0 +1,48 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "pix-agendados" %}
+
+{% block title %}Pix agendados — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <h1>Pix agendados</h1>
+            <p>Seus pagamentos programados</p>
+        </div>
+    </div>
+    <a href="{{ url_for('banking.pix_agendar') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Agendar Pix</a>
+</div>
+
+<div class="list-card">
+    {% if agendamentos %}
+    {% for pix in agendamentos %}
+    <div class="list-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-calendar-day"></i></div>
+            <div>
+                <h4>{{ pix.destinatario_nome }}</h4>
+                <p>{{ pix.data_pagamento.strftime('%d/%m/%Y') }}{% if pix.descricao %} · {{ pix.descricao }}{% endif %}</p>
+            </div>
+        </div>
+        <div class="right">
+            <span class="valor">{{ pix.valor_reais }}</span>
+            <span class="status-badge status-{{ pix.status }}">{{ pix.status }}</span>
+            {% if pix.pode_cancelar %}
+            <form method="POST" action="{{ url_for('banking.pix_agendado_cancelar', pix_id=pix.id) }}" class="form-inline"
+                  data-confirm="Cancelar este Pix agendado?">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline btn-sm">Cancelar</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-calendar"></i>Você ainda não tem nenhum Pix agendado.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

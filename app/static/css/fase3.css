@@ -1,0 +1,195 @@
+/* =========================================================================
+   FASE 3 — Inteligência Financeira
+   Estende tokens.css / style.css / fase2.css. Reaproveita .btn, .limit-box,
+   .list-card, .status-badge, .form-card etc. já existentes — só acrescenta
+   o que é realmente novo (metas, chat da IA, distribuição de carteira).
+   ========================================================================= */
+
+/* ---------- Metas ---------- */
+
+.metas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+.meta-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line-on-paper);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: border-color var(--speed-base) var(--ease-out), transform var(--speed-base) var(--ease-out);
+}
+.meta-card:hover { border-color: var(--blue-500); transform: translateY(-2px); }
+.meta-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.meta-card-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blue-tint); color: var(--blue-600);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+}
+.meta-card h3 { font-size: 15px; font-weight: 600; }
+.meta-card .categoria { font-size: 11.5px; color: var(--text-on-paper-muted); }
+.meta-card .valores { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 8px; }
+.meta-card .valores b { font-family: var(--font-mono); font-weight: 500; color: var(--text-on-paper); }
+.meta-card .percentual { font-size: 12px; color: var(--text-on-paper-muted); margin-top: 8px; }
+
+.meta-hero {
+    background: var(--ink-950);
+    border-radius: var(--radius-lg);
+    padding: 30px 32px;
+    color: #fff;
+    margin-bottom: 22px;
+}
+.meta-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.meta-hero h2 { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+.meta-hero .categoria-tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 999px; margin-top: 6px; display: inline-block;
+}
+.meta-hero-valores { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.meta-hero-valores .atual { font-family: var(--font-mono); font-size: 30px; font-weight: 500; }
+.meta-hero-valores .objetivo { font-family: var(--font-mono); font-size: 14px; color: var(--text-on-ink-muted); }
+.meta-hero .limit-bar { background: rgba(255,255,255,0.12); height: 8px; }
+.meta-hero .limit-bar-fill { background: #fff; }
+.meta-hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.meta-hero-stats div span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-on-ink-muted); margin-bottom: 4px; }
+.meta-hero-stats div b { font-family: var(--font-mono); font-size: 15px; }
+
+.meta-dica {
+    background: var(--blue-tint); color: var(--blue-600);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    font-size: 13px;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 22px;
+}
+.meta-dica i { margin-top: 2px; }
+
+/* ---------- Investimentos ---------- */
+
+.stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.stat-card {
+    background: var(--paper-raised); border: 1px solid var(--line-on-paper);
+    border-radius: var(--radius-md); padding: 18px 20px;
+}
+.stat-card span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-on-paper-muted); }
+.stat-card b { display: block; margin-top: 7px; font-family: var(--font-mono); font-size: 19px; font-weight: 500; }
+.stat-card b.positivo { color: var(--success); }
+.stat-card b.negativo { color: var(--danger); }
+
+.distribuicao-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-on-paper); }
+.distribuicao-item:last-child { border-bottom: none; }
+.distribuicao-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.distribuicao-item .nome { flex: 1; font-size: 13.5px; font-weight: 600; }
+.distribuicao-item .pct { font-size: 12.5px; color: var(--text-on-paper-muted); width: 46px; text-align: right; }
+.distribuicao-item .val { font-family: var(--font-mono); font-size: 13px; width: 100px; text-align: right; }
+
+.investimento-item .icon-box { background: var(--blue-tint); color: var(--blue-600); }
+
+/* ---------- Assistente Financeiro (chat) ---------- */
+
+.chat-wrap {
+    display: flex; flex-direction: column;
+    height: calc(100vh - 220px);
+    min-height: 420px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-on-paper);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.chat-aviso {
+    padding: 12px 18px;
+    background: var(--blue-tint); color: var(--blue-600);
+    font-size: 12.5px; display: flex; align-items: center; gap: 8px;
+}
+.chat-mensagens {
+    flex: 1; overflow-y: auto;
+    padding: 22px;
+    display: flex; flex-direction: column; gap: 14px;
+}
+.chat-vazio { margin: auto; text-align: center; color: var(--text-on-paper-muted); }
+.chat-vazio i { font-size: 26px; opacity: 0.5; display: block; margin-bottom: 10px; }
+.chat-bolha {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+.chat-bolha.usuario {
+    align-self: flex-end;
+    background: var(--blue-600); color: #fff;
+    border-bottom-right-radius: 4px;
+}
+.chat-bolha.assistente {
+    align-self: flex-start;
+    background: var(--paper); border: 1px solid var(--line-on-paper);
+    color: var(--text-on-paper);
+    border-bottom-left-radius: 4px;
+}
+.chat-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 16px; }
+.chip-sugestao {
+    background: var(--paper); border: 1px solid var(--line-on-paper-strong);
+    color: var(--text-on-paper); font-size: 12.5px; font-weight: 500;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    transition: border-color var(--speed-base) var(--ease-out);
+}
+.chip-sugestao:hover { border-color: var(--blue-500); color: var(--blue-600); }
+.chat-form { display: flex; gap: 10px; padding: 16px 18px; border-top: 1px solid var(--line-on-paper); }
+.chat-form input {
+    flex: 1; padding: 12px 16px; border-radius: 999px;
+    border: 1px solid var(--line-on-paper-strong); background: var(--paper);
+    color: var(--text-on-paper); font-size: 14px; outline: none;
+}
+.chat-form input:focus { border-color: var(--blue-500); }
+.chat-form button {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue-600); color: #fff; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.chat-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+.chat-digitando { display: inline-flex; gap: 4px; align-self: flex-start; padding: 12px 16px; }
+.chat-digitando span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--text-on-paper-muted);
+    animation: chatPulso 1s infinite ease-in-out;
+}
+.chat-digitando span:nth-child(2) { animation-delay: 0.15s; }
+.chat-digitando span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chatPulso { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+/* ---------- Resumo do mês ---------- */
+
+.resumo-mes-hero {
+    background: var(--ink-950); color: #fff; border-radius: var(--radius-lg);
+    padding: 30px 32px; margin-bottom: 22px;
+}
+.resumo-mes-hero .mes { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-on-ink-muted); margin-bottom: 6px; }
+.resumo-mes-hero h2 { font-family: var(--font-display); font-size: 24px; font-weight: 500; }
+
+/* ---------- Busca financeira ---------- */
+
+.busca-box {
+    display: flex; gap: 10px;
+    background: var(--paper-raised); border: 1px solid var(--line-on-paper);
+    border-radius: var(--radius-md); padding: 8px;
+    margin-bottom: 22px;
+}
+.busca-box input {
+    flex: 1; border: none; background: transparent; padding: 10px 14px;
+    color: var(--text-on-paper); font-size: 14px; outline: none;
+}
+.busca-dica { font-size: 12px; color: var(--text-on-paper-muted); margin: -14px 0 20px; }
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 860px) {
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .meta-hero-stats { grid-template-columns: 1fr; }
+    .metas-grid { grid-template-columns: 1fr; }
+    .chat-wrap { height: calc(100vh - 180px); }
+    .chat-bolha { max-width: 88%; }
+    .distribuicao-item .val { display: none; }
+}

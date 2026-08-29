@@ -1,0 +1,169 @@
+{% extends "banking/_shell.html" %}
+{% set secao_ativa = "investimentos-real" %}
+
+{% block title %}Investimentos — BN Bank{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+    <div class="page-head-title">
+        <div class="page-head-icon"><i class="fas fa-chart-line"></i></div>
+        <div>
+            <h1>Investimentos</h1>
+            <p>Carteira simulada — nenhuma operação real é realizada</p>
+        </div>
+    </div>
+</div>
+
+<div class="stat-cards">
+    <div class="stat-card">
+        <span>Patrimônio investido</span>
+        <b>{{ resumo.total_atual_reais }}</b>
+    </div>
+    <div class="stat-card">
+        <span>Valor aplicado</span>
+        <b>{{ resumo.total_aplicado_reais }}</b>
+    </div>
+    <div class="stat-card">
+        <span>Rendimento</span>
+        <b class="{{ 'positivo' if resumo.rendimento_centavos >= 0 else 'negativo' }}">
+            {{ '+' if resumo.rendimento_centavos >= 0 else '−' }}{{ resumo.rendimento_reais }}
+        </b>
+    </div>
+    <div class="stat-card">
+        <span>Rentabilidade</span>
+        <b class="{{ 'positivo' if (resumo.rentabilidade_percentual or 0) >= 0 else 'negativo' }}">
+            {% if resumo.rentabilidade_percentual is not none %}{{ resumo.rentabilidade_percentual }}%{% else %}—{% endif %}
+        </b>
+    </div>
+</div>
+
+{% if resumo.quantidade == 0 %}
+<p class="busca-dica" style="margin-top:-10px;">Dados insuficientes para calcular. Adicione seu primeiro investimento abaixo.</p>
+{% endif %}
+
+<div class="form-row" style="align-items:start; margin-bottom: 26px;">
+
+    <div>
+        <div class="page-head" style="margin-bottom: 14px;">
+            <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Distribuição da carteira</h1></div>
+        </div>
+        <div class="list-card" style="padding: 6px 20px;">
+            {% if resumo.distribuicao %}
+            {% set cores = ['#2F5FE0', '#157A4F', '#A6690F', '#C23838', '#7B5FE0', '#5B6373'] %}
+            {% for item in resumo.distribuicao %}
+            <div class="distribuicao-item">
+                <span class="distribuicao-dot" style="background: {{ cores[loop.index0 % cores|length] }};"></span>
+                <span class="nome">{{ item.tipo }}</span>
+                <span class="pct">{{ item.percentual }}%</span>
+                <span class="val">{{ item.valor_reais }}</span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state-fase2"><i class="fas fa-chart-pie"></i>Sem investimentos cadastrados ainda.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <div class="page-head" style="margin-bottom: 14px;">
+            <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Evolução do patrimônio investido</h1></div>
+        </div>
+        <div class="list-card" style="padding: 16px 20px;">
+            {% for ponto in evolucao %}
+            <div class="distribuicao-item">
+                <span class="nome">{{ ponto.mes }}</span>
+                <span class="val" style="width:auto;">{{ '{:,.2f}'.format(ponto.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<div class="page-head" style="margin-bottom: 14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Adicionar investimento</h1></div>
+</div>
+
+<form method="POST" action="{{ url_for('intelligence.investimentos_novo') }}" class="form-card" style="margin-bottom: 26px;">
+    {{ form.hidden_tag() }}
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.nome.label }}
+            {{ form.nome(placeholder="Ex: CDB Banco XP") }}
+            {% for erro in form.nome.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.tipo.label }}
+            {{ form.tipo() }}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.valor_aplicado.label }}
+            {{ form.valor_aplicado(placeholder="0,00", **{"data-valor-money": "1"}) }}
+            {% for erro in form.valor_aplicado.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+            {{ form.valor_atual.label }}
+            {{ form.valor_atual(placeholder="0,00", **{"data-valor-money": "1"}) }}
+            {% for erro in form.valor_atual.errors %}<div class="form-hint">{{ erro }}</div>{% endfor %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.data_aplicacao.label }}
+            {{ form.data_aplicacao() }}
+        </div>
+        <div class="form-group">
+            {{ form.instituicao.label }}
+            {{ form.instituicao(placeholder="Opcional") }}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form.observacao.label }}
+        {{ form.observacao(placeholder="Opcional") }}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">{{ form.submit.label.text }}</button>
+</form>
+
+<div class="page-head" style="margin-bottom: 14px;">
+    <div class="page-head-title" style="gap:10px;"><h1 style="font-size:16px;">Seus investimentos</h1></div>
+</div>
+
+<div class="list-card">
+    {% if resumo.investimentos %}
+    {% for i in resumo.investimentos %}
+    <div class="list-item investimento-item">
+        <div class="left">
+            <div class="icon-box"><i class="fas fa-coins"></i></div>
+            <div>
+                <h4>{{ i.nome }}</h4>
+                <p>{{ i.tipo }} · aplicado em {{ i.data_aplicacao.strftime('%d/%m/%Y') }}{% if i.instituicao %} · {{ i.instituicao }}{% endif %}</p>
+            </div>
+        </div>
+        <div class="right">
+            <span class="valor">{{ i.valor_atual_reais }}</span>
+            <span class="status-badge {{ 'status-processado' if i.rendimento_centavos >= 0 else 'status-cancelado' }}">
+                {{ '+' if i.rendimento_centavos >= 0 else '−' }}{{ i.rendimento_reais }}
+                {% if i.rentabilidade_percentual is not none %}({{ i.rentabilidade_percentual }}%){% endif %}
+            </span>
+            <form method="POST" action="{{ url_for('intelligence.investimentos_remover', investimento_id=i.id) }}" class="form-inline"
+                  data-confirm="Remover este investimento da sua carteira?">
+                {{ acao_form.hidden_tag() }}
+                <button type="submit" class="btn btn-ghost btn-sm"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state-fase2"><i class="fas fa-coins"></i>Nenhum investimento cadastrado ainda.</div>
+    {% endif %}
+</div>
+
+{% endblock %}
